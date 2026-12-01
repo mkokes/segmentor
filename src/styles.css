@@ -886,6 +886,158 @@ input:disabled {
   width: fit-content;
 }
 
+/* ---------- Pattern Designer ---------- */
+
+.painter-svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 0.5rem auto 0;
+}
+
+.painter-wedge {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill-opacity 0.15s ease;
+}
+
+.painter-wedge:hover {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.painter-hub {
+  fill: var(--bg);
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.painter-tag {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+/* ---------- Lamination Planner ---------- */
+
+.lam-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.lam-stack-bar {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.lam-stack-layer {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.35);
+}
+
+.lam-stack-layer:last-child {
+  border-bottom: none;
+}
+
+.lam-preview-svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  background-color: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.lam-cell {
+  stroke-width: 0.02;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Bin-Packing ---------- */
+
+.board-bar-row {
+  margin-top: 0.7rem;
+}
+
+.board-bar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  margin-bottom: 0.25rem;
+}
+
+.board-bar {
+  position: relative;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--bg-alt),
+    var(--bg-alt) 5px,
+    var(--bg) 5px,
+    var(--bg) 10px
+  );
+}
+
+.board-cut {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3px;
+  border-radius: 3px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.binpack-warning {
+  margin-top: 0.85rem;
+}
+
+/* ---------- Wedgie Sled Templates ---------- */
+
+.wedgie-stage {
+  background-color: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  width: fit-content;
+  margin: 0.8rem auto 0;
+}
+
+.wedgie-svg {
+  display: block;
+  max-width: none;
+}
+
 /* ---------- Print Override ---------- */
 
 @media print {
@@ -924,6 +1076,13 @@ input:disabled {
     max-height: none !important;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+
+  /* Isolate 1:1 template sections so a Wedgie print never drags the
+     Story Stick along (and vice versa). See src/lib/print.ts. */
+  body[data-print-section='story'] .print-block:not(.print-block--story),
+  body[data-print-section='wedgie'] .print-block:not(.print-block--wedgie) {
+    display: none !important;
   }
 
   @page {

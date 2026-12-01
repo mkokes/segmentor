@@ -174,6 +174,152 @@ export interface SpeciesStockItem {
   pieceCount: number;
 }
 
+/* ---------- Phase 2: Feature-Ring & Pattern Designer ---------- */
+
+export type PatternPreset = 'spiral' | 'chevron' | 'diamond' | 'zigzag';
+
+export interface MultiRingPatternOptions {
+  preset: PatternPreset;
+  startRingIndex: number; // inclusive RingConfig.index bounds (feature range)
+  endRingIndex: number;
+  primarySpeciesId: string;
+  accentSpeciesId: string;
+  backgroundSpeciesId?: string; // when set, rings outside the range get this solid field color
+  stepPerRing?: number; // phase rotation (segments) applied per successive ring row
+}
+
+/* ---------- Phase 2: Compound Lamination Planner ---------- */
+
+export type LaminationPreset = 'chevron' | 'tumbling-block' | 'celtic-knot';
+
+export interface LaminationConfig {
+  preset: LaminationPreset;
+  ringHeight: number; // finished feature-ring height (inches)
+  segments: number; // target ring segment count (one slice per segment)
+  sliceAngleDeg: number; // slice angle across the glue-up loaf (15..75)
+  stripThickness: number; // main plate thickness in the stack (inches)
+  accentThickness: number; // thin accent plate thickness (inches)
+  primarySpeciesId: string;
+  accentSpeciesId: string;
+  tertiarySpeciesId?: string;
+}
+
+export interface LaminationLayer {
+  speciesId: string;
+  role: 'primary' | 'accent' | 'tertiary';
+  width: number; // raw strip width (inches)
+  thickness: number; // plate thickness (inches)
+}
+
+export interface Point2D {
+  x: number;
+  y: number;
+}
+
+export interface LaminationPreviewCell {
+  speciesId: string;
+  points: Point2D[]; // polygon vertices in inches (1 SVG unit = 1 inch)
+}
+
+export interface LaminationPreviewGeometry {
+  width: number; // slice-face width (inches)
+  height: number; // slice-face height across stacked slices (inches)
+  cells: LaminationPreviewCell[];
+}
+
+export interface LaminationResult {
+  layers: LaminationLayer[];
+  stackHeight: number; // total glue-up stack depth (inches)
+  slicePitch: number; // travel along the loaf between slice cuts (inches)
+  kerfPerSlice: number; // loaf travel consumed by one saw kerf (inches)
+  sliceCount: number;
+  blockLength: number; // kerf-compensated glue-up block length (inches)
+  blockWidth: number; // raw strip width / block width (inches)
+  totalStripLength: number; // kerf-compensated total linear inches across all layers
+  lengthBySpecies: Record<string, number>;
+  preview: LaminationPreviewGeometry;
+}
+
+/* ---------- Phase 2: Stock Bin-Packing Optimizer ---------- */
+
+export interface RequiredStrip {
+  id: string;
+  speciesId: string;
+  length: number; // inches (kerf-compensated strip run)
+  width: number; // inches (strip / board width needed)
+  thickness: number; // inches (strip thickness needed)
+  sourceLabel: string; // e.g. "Ring 2" or "Stave Tier 1"
+}
+
+export interface LumberBoard {
+  id: string;
+  speciesId: string;
+  label: string;
+  length: number; // inches
+  width: number; // inches
+  thickness: number; // inches
+  quantity: number; // whole boards on hand
+}
+
+export interface PackedCut {
+  stripId: string;
+  speciesId: string;
+  sourceLabel: string;
+  offset: number; // start position along the board (inches)
+  length: number; // inches
+}
+
+export interface BoardAllocation {
+  boardId: string;
+  instanceIndex: number; // 0-based index of this physical board within its inventory line
+  label: string;
+  speciesId: string;
+  length: number;
+  width: number;
+  thickness: number;
+  cuts: PackedCut[];
+  usedLength: number; // cut lengths + consumed kerf gaps (inches)
+  offcut: number; // remaining unused length (inches)
+  utilizationPercent: number;
+}
+
+export type UnplacedStripReason =
+  | 'invalid'
+  | 'species-not-in-stock'
+  | 'too-narrow'
+  | 'too-thick'
+  | 'not-enough-length';
+
+export interface UnplacedStrip {
+  stripId: string;
+  speciesId: string;
+  sourceLabel: string;
+  length: number;
+  width: number;
+  thickness: number;
+  reason: UnplacedStripReason;
+}
+
+export interface BinPackResult {
+  allocations: BoardAllocation[];
+  unplaced: UnplacedStrip[];
+  totalRequiredLength: number; // linear inches required (all strips)
+  totalAllocatedLength: number; // linear inches actually placed
+  overallUtilizationPercent: number; // across allocated boards
+  wastePercent: number; // 100 - overallUtilizationPercent
+}
+
+/* ---------- Phase 2: 1:1 Wedgie-Sled Templates ---------- */
+
+export interface WedgieTemplateSpec {
+  segments: number;
+  miterAngleDeg: number; // 180 / N (cut angle per segment end)
+  includedAngleDeg: number; // 360 / N (apex angle between the sled arms)
+  armLengthIn: number;
+  vertices: Point2D[]; // [left base corner, right base corner, apex] in inches
+  boundingBox: { minX: number; minY: number; width: number; height: number };
+}
+
 export interface SpeciesTotalsSummary {
   items: SpeciesStockItem[];
   bySpecies: Record<

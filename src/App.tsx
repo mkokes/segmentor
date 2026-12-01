@@ -256,6 +256,8 @@ export function App() {
             onRemoveRing={store.removeRing}
             onDistributeHeights={store.distributeRingHeights}
             onApplyBrickStagger={store.applyBrickStagger}
+            onPaintRingSegment={store.paintRingSegment}
+            onApplyMultiRingPattern={store.applyMultiRingPattern}
             onUpdateStaveTier={store.updateStaveTier}
             onAddStaveTier={store.addStaveTier}
             onRemoveStaveTier={store.removeStaveTier}

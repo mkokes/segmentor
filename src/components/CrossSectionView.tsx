@@ -2,9 +2,11 @@ import { AlertTriangle, CheckCircle2, Plus, Trash2, XOctagon } from 'lucide-reac
 import { useState } from 'react';
 import { findSpecies } from '../data/species';
 import { gapDegreesFromOpenPercent, openPercentFromGapDegrees } from '../geometry/openRing';
+import { normalizePattern } from '../geometry/patternGenerator';
 import { formatAngle, formatDimension, fromInches, toInches } from '../geometry/units';
 import type { EvaluatedVessel } from '../geometry/vesselMetrics';
 import type { RingConfig, StaveTierConfig, VesselProject } from '../types/vessel';
+import { PatternDesignerPanel } from './PatternDesignerPanel';
 
 interface CrossSectionViewProps {
   project: VesselProject;
@@ -14,6 +16,8 @@ interface CrossSectionViewProps {
   onRemoveRing: (ringId: string) => void;
   onDistributeHeights: (totalHeight: number) => void;
   onApplyBrickStagger: () => void;
+  onPaintRingSegment: (ringId: string, segmentIndex: number, speciesId: string) => void;
+  onApplyMultiRingPattern: (updates: Record<string, string[]>) => void;
   onUpdateStaveTier: (tierId: string, patch: Partial<StaveTierConfig>) => void;
   onAddStaveTier: (profileHeight: number) => void;
   onRemoveStaveTier: (tierId: string) => void;
@@ -31,12 +35,17 @@ function statusRank(s: 'safe' | 'warn' | 'error'): number {
   return s === 'error' ? 2 : s === 'warn' ? 1 : 0;
 }
 
-function toggleSpeciesInPattern(currentPattern: string[], speciesId: string): string[] {
+function toggleSpeciesInPattern(
+  currentPattern: string[],
+  speciesId: string,
+  segments: number,
+): string[] {
   if (currentPattern.includes(speciesId)) {
     const next = currentPattern.filter((id) => id !== speciesId);
     return next.length > 0 ? next : [speciesId];
   }
-  return [...currentPattern, speciesId];
+  // Expand so newly added species cycles through per-segment wedges.
+  return normalizePattern([...currentPattern, speciesId], Math.max(1, segments));
 }
 
 export function CrossSectionView({
@@ -47,6 +56,8 @@ export function CrossSectionView({
   onRemoveRing,
   onDistributeHeights,
   onApplyBrickStagger,
+  onPaintRingSegment,
+  onApplyMultiRingPattern,
   onUpdateStaveTier,
   onAddStaveTier,
   onRemoveStaveTier,
@@ -498,7 +509,11 @@ export function CrossSectionView({
                     className={`species-pill ${active ? 'is-active' : ''}`}
                     onClick={() =>
                       onUpdateRing(selectedRing.id, {
-                        speciesPattern: toggleSpeciesInPattern(selectedRing.speciesPattern, sp.id),
+                        speciesPattern: toggleSpeciesInPattern(
+                          selectedRing.speciesPattern,
+                          sp.id,
+                          selectedRing.segments,
+                        ),
                       })
                     }
                   >
@@ -540,6 +555,15 @@ export function CrossSectionView({
               </div>
             </div>
           </section>
+        )}
+
+        {project.mode !== 'stave' && (
+          <PatternDesignerPanel
+            project={project}
+            selectedRing={selectedRing && !selectedRing.isBaseDisk ? selectedRing : undefined}
+            onPaintSegment={onPaintRingSegment}
+            onApplyPattern={onApplyMultiRingPattern}
+          />
         )}
 
         {project.mode === 'stave' && selectedTier && selectedTierMetrics && (
@@ -645,7 +669,11 @@ export function CrossSectionView({
                     className={`species-pill ${active ? 'is-active' : ''}`}
                     onClick={() =>
                       onUpdateStaveTier(selectedTier.id, {
-                        speciesPattern: toggleSpeciesInPattern(selectedTier.speciesPattern, sp.id),
+                        speciesPattern: toggleSpeciesInPattern(
+                          selectedTier.speciesPattern,
+                          sp.id,
+                          selectedTier.staveCount,
+                        ),
                       })
                     }
                   >
