@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPresetProject } from '../data/presets';
+import { normalizePattern, paintSegmentAt } from '../geometry/patternGenerator';
 import type {
   ProfilePoint,
   RingConfig,
@@ -183,7 +184,47 @@ export function useVesselStore() {
     (ringId: string, patch: Partial<RingConfig>) => {
       updateActiveProject((prev) => ({
         ...prev,
-        rings: prev.rings.map((r) => (r.id === ringId ? { ...r, ...patch } : r)),
+        rings: prev.rings.map((r) => {
+          if (r.id !== ringId) return r;
+          const merged: RingConfig = { ...r, ...patch };
+          // Keep painted per-segment patterns aligned with the new wedge count.
+          if (patch.segments !== undefined && patch.segments !== r.segments) {
+            merged.speciesPattern = normalizePattern(r.speciesPattern, merged.segments);
+          }
+          return merged;
+        }),
+      }));
+    },
+    [updateActiveProject],
+  );
+
+  const paintRingSegment = useCallback(
+    (ringId: string, segmentIndex: number, speciesId: string) => {
+      if (!speciesId) return;
+      updateActiveProject((prev) => ({
+        ...prev,
+        rings: prev.rings.map((r) => {
+          if (r.id !== ringId) return r;
+          if (r.isBaseDisk) return { ...r, speciesPattern: [speciesId] };
+          const segments = Math.max(3, Math.round(r.segments));
+          return {
+            ...r,
+            speciesPattern: paintSegmentAt(r.speciesPattern, segments, segmentIndex, speciesId),
+          };
+        }),
+      }));
+    },
+    [updateActiveProject],
+  );
+
+  const applyMultiRingPattern = useCallback(
+    (updates: Record<string, string[]>) => {
+      updateActiveProject((prev) => ({
+        ...prev,
+        rings: prev.rings.map((r) => {
+          const next = updates[r.id];
+          return next ? { ...r, speciesPattern: [...next] } : r;
+        }),
       }));
     },
     [updateActiveProject],
@@ -359,6 +400,8 @@ export function useVesselStore() {
     updateSettings,
     updateProfilePoints,
     updateRing,
+    paintRingSegment,
+    applyMultiRingPattern,
     addRing,
     removeRing,
     distributeRingHeights,

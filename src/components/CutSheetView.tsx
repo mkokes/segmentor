@@ -4,6 +4,8 @@ import { findSpecies } from '../data/species';
 import { formatAngle, formatDimension } from '../geometry/units';
 import type { EvaluatedVessel } from '../geometry/vesselMetrics';
 import type { VesselProject } from '../types/vessel';
+import { BinPackingPanel } from './BinPackingPanel';
+import { LaminationPlannerPanel } from './LaminationPlannerPanel';
 
 interface CutSheetViewProps {
   project: VesselProject;
@@ -252,6 +254,12 @@ export function CutSheetView({ project, evaluated }: CutSheetViewProps) {
           ))}
         </div>
       </section>
+
+      {project.mode !== 'stave' && (
+        <LaminationPlannerPanel project={project} evaluated={evaluated} />
+      )}
+
+      <BinPackingPanel project={project} evaluated={evaluated} />
     </div>
   );
 }

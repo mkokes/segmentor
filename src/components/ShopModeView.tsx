@@ -2,6 +2,8 @@ import { Check, Printer } from 'lucide-react';
 import { formatAngle, formatDimension } from '../geometry/units';
 import type { EvaluatedVessel } from '../geometry/vesselMetrics';
 import type { RingProgress, VesselProject } from '../types/vessel';
+import { printIsolated } from '../lib/print';
+import { WedgieTemplatesPanel } from './WedgieTemplatesPanel';
 
 interface ShopModeViewProps {
   project: VesselProject;
@@ -65,7 +67,7 @@ export function ShopModeView({ project, evaluated, onToggleProgress }: ShopModeV
               steps)
             </p>
           </div>
-          <button type="button" className="btn btn--primary" onClick={() => window.print()}>
+          <button type="button" className="btn btn--primary" onClick={() => printIsolated('story')}>
             <Printer size={15} /> Print 1:1 Story Stick
           </button>
         </div>
@@ -111,7 +113,7 @@ export function ShopModeView({ project, evaluated, onToggleProgress }: ShopModeV
       </section>
 
       {/* 1:1 Tiled Story Stick Printable Template */}
-      <section className="panel template-container">
+      <section className="panel template-container print-block print-block--story">
         <div className="panel__header-row no-print">
           <div>
             <h3 className="panel__subheading">1:1 Printable Profile Story Stick</h3>
@@ -251,6 +253,8 @@ export function ShopModeView({ project, evaluated, onToggleProgress }: ShopModeV
           })}
         </div>
       </section>
+
+      <WedgieTemplatesPanel project={project} />
     </div>
   );
 }
